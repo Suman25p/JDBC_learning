@@ -1,0 +1,53 @@
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+import java.time.LocalDate;
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Configuration cfg = new Configuration().configure("hibernate.cfg.xml");
+        SessionFactory factory = cfg.buildSessionFactory();
+        Session session = factory.openSession();
+
+        Scanner sc = new Scanner(System.in);
+
+        // ---- Input from Console ----
+        System.out.print("Enter Student Name: ");
+        String studentName = sc.nextLine();
+
+        System.out.print("Enter Student Email: ");
+        String studentEmail = sc.nextLine();
+
+        System.out.print("Enter Course Title: ");
+        String courseTitle = sc.nextLine();
+
+        System.out.print("Enter Course Description: ");
+        String courseDescription = sc.nextLine();
+
+//        System.out.print("Enter Grade: ");
+//        String grade = sc.nextLine();
+
+        LocalDate enrollmentDate = LocalDate.now();
+
+        // ---- Create Objects ----
+        Students student = new Students(studentName, studentEmail);
+        Course course = new Course(courseTitle, courseDescription);
+        Enrollment enrollment = new Enrollment(student, course, enrollmentDate);
+
+        // ---- Save to Database ----
+        Transaction tx = session.beginTransaction();
+        session.persist(student);
+        session.persist(course);
+        session.persist(enrollment);
+        tx.commit();
+
+        System.out.println("✅ Data saved successfully: " + enrollment);
+
+        session.close();
+        factory.close();
+        sc.close();
+    }
+}

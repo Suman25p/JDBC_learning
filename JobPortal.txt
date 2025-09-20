@@ -1,0 +1,114 @@
+ // READ User by email
+    @GetMapping("/email")
+    public User getUserByEmail(@RequestParam String email) {
+        return userService.getUserByEmail(email);
+    }
+    // ✅ Update User by ID
+    @PutMapping("/update/{id}")
+    public String updateUser(@PathVariable Long id, @RequestBody User updatedUser) {
+        return userService.updateUser(id, updatedUser);
+    }
+
+    // ✅ Delete User by ID
+    @DeleteMapping("/delete/{id}")
+    public String deleteUser(@PathVariable Long id) {
+        return userService.deleteUser(id);
+    }
+
+
+//UserService
+package com.jobportal.JobPortal;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+
+    // ✅ Signup
+    public String signup(User user) {
+        if (userRepository.findByEmail(user.getEmail()).isPresent()) {
+            return "❌ Email already exists!";
+        }
+        userRepository.save(user);
+        return "✅ User registered successfully!";
+    }
+
+
+
+    // ✅ Login
+    public boolean login(String email, String password) {
+        return userRepository.findByEmail(email)
+                .map(user -> user.getPassword().equals(password))
+                .orElse(false);
+    }
+
+    //Create User
+    public String createUser(User user){
+        userRepository.save(user);
+        return "User Created Successfully!";
+    }
+
+    //Read
+//    public User getUserById(Long id) {
+//        return userRepository.findById(id).orElse(null);
+//    }
+
+
+    //✅ Read by user id
+    public String getUserById(Long id) {
+        User user = userRepository.getById(id);
+        return user.toString();
+
+    }
+    //✅ Read by name
+    // Service class
+    public User getUserByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElse(null);  // Optional से value निकाल लिया
+    }
+//    public String getUserByEmail(String email) {
+//        User user = userRepository.findByEmail(email);
+//        if (user != null) {
+//            return user.toString();
+//        }
+//        return "Email not found";
+//    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    // ✅ Update
+    public String updateUser(Long id, User updatedUser) {
+        User user = userRepository.findById(id).orElse(null);
+        if (user != null) {
+            user.setFullName(updatedUser.getFullName());
+            user.setEmail(updatedUser.getEmail());
+            user.setPassword(updatedUser.getPassword());
+            user.setPhoneNumber(updatedUser.getPhoneNumber());
+            user.setJobRole(updatedUser.getJobRole());
+            user.setIndustry(updatedUser.getIndustry());
+            userRepository.save(user);
+            return "✅ User updated successfully!";
+        }
+        return "❌ User not found!";
+    }
+
+
+    // ✅ Delete
+    public String deleteUser(Long id) {
+        if (userRepository.existsById(id)) {
+            userRepository.deleteById(id);
+            return "✅ User deleted successfully!";
+        }
+        return "❌ User not found!";
+    }
+}
